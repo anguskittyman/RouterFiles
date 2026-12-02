@@ -3,16 +3,11 @@
 # If you make changes to this file, they will be
 # overwritten when you run stepconf again
 
-#@ = active in Gemini file
-#$ = Commented out in working version of this file
-
 loadrt [KINS]KINEMATICS
 loadrt [EMCMOT]EMCMOT base_period_nsec=[EMCMOT]BASE_PERIOD servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS
-# Load 4 software step generators (0=X, 1=Y1, 2=Y2, 3=Z)
 loadrt stepgen step_type=0,0,0,0
 
-loadrt charge_pump
-
+# Load Pi 5 GPIO driver matching Byte2Bot HAT pinout
 loadrt hal_gpio inputs=GPIO7,GPIO12,GPIO13,GPIO8,GPIO25 outputs=GPIO18,GPIO26,GPIO9,GPIO10,GPIO11,GPIO5,GPIO6,GPIO19,GPIO17,GPIO23,GPIO27,GPIO24 reset=GPIO9,GPIO11,GPIO17,GPIO6
 
 addf hal_gpio.read base-thread
