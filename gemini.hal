@@ -1,0 +1,84 @@
+# Hand-coded 01 Dec 2026 with guidance from:
+# https://docs.google.com/document/d/1Vg55U2RTvoNKj4GJ6ByMGeisajy0SrBlOw59uI9FHK4/edit?usp=drive_link 
+# If you make changes to this file, they will be
+# overwritten when you run stepconf again
+
+loadrt [KINS]KINEMATICS
+loadrt [EMCMOT]EMCMOT base_period_nsec=[EMCMOT]BASE_PERIOD servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS
+loadrt stepgen step_type=0,0,0,0
+
+# Load Pi 5 GPIO driver matching Byte2Bot HAT pinout
+loadrt hal_gpio inputs=GPIO25,GPIO8,GPIO7,GPIO12,GPIO13 outputs=GPIO9,GPIO10,GPIO11,GPIO5,GPIO17,GPIO23,GPIO6,GPIO19,GPIO26,GPIO18 reset=GPIO9,GPIO11,GPIO17,GPIO6
+
+addf hal_gpio.read base-thread
+addf stepgen.make-pulses base-thread
+addf hal_gpio.write base-thread
+addf hal_gpio.reset base-thread
+
+addf motion-command-handler servo-thread
+addf motion-controller servo-thread
+addf stepgen.update-freq servo-thread
+
+# Pulse timing for DM542T / DM556T drivers (5000 ns = 5 us)
+setp hal_gpio.reset_ns 5000
+
+# --- Joint 0: X Axis ---
+setp stepgen.0.position-scale [JOINT_0]SCALE
+setp stepgen.0.steplen 1
+setp stepgen.0.stepspace 0
+setp stepgen.0.dirhold 10000
+setp stepgen.0.dirsetup 10000
+setp stepgen.0.maxaccel [JOINT_0]STEPGEN_MAXACCEL
+net xpos-cmd joint.0.motor-pos-cmd => stepgen.0.position-cmd
+net xpos-fb stepgen.0.position-fb => joint.0.motor-pos-fb
+net xstep <= stepgen.0.step => hal_gpio.GPIO9-out
+net xdir  <= stepgen.0.dir  => hal_gpio.GPIO10-out
+net xenable joint.0.amp-enable-out => stepgen.0.enable
+net x-home <= hal_gpio.GPIO25-in => joint.0.home-sw-in
+
+# --- Joint 1: Y1 Axis (Left Gantry) ---
+setp stepgen.1.position-scale [JOINT_1]SCALE
+setp stepgen.1.steplen 1
+setp stepgen.1.stepspace 0
+setp stepgen.1.dirhold 10000
+setp stepgen.1.dirsetup 10000
+setp stepgen.1.maxaccel [JOINT_1]STEPGEN_MAXACCEL
+net y1pos-cmd joint.1.motor-pos-cmd => stepgen.1.position-cmd
+net y1pos-fb stepgen.1.position-fb => joint.1.motor-pos-fb
+net y1step <= stepgen.1.step => hal_gpio.GPIO11-out
+net y1dir  <= stepgen.1.dir  => hal_gpio.GPIO5-out
+net y1enable joint.1.amp-enable-out => stepgen.1.enable
+net y1-home <= hal_gpio.GPIO8-in => joint.1.home-sw-in
+
+# --- Joint 2: Y2 Axis (Right Gantry - Wired to A-Axis Terminals) ---
+setp stepgen.2.position-scale [JOINT_2]SCALE
+setp stepgen.2.steplen 1
+setp stepgen.2.stepspace 0
+setp stepgen.2.dirhold 10000
+setp stepgen.2.dirsetup 10000
+setp stepgen.2.maxaccel [JOINT_2]STEPGEN_MAXACCEL
+net y2pos-cmd joint.2.motor-pos-cmd => stepgen.2.position-cmd
+net y2pos-fb stepgen.2.position-fb => joint.2.motor-pos-fb
+net y2step <= stepgen.2.step => hal_gpio.GPIO17-out
+net y2dir  <= stepgen.2.dir  => hal_gpio.GPIO23-out
+net y2enable joint.2.amp-enable-out => stepgen.2.enable
+net y2-home <= hal_gpio.GPIO7-in => joint.2.home-sw-in
+
+# --- Joint 3: Z Axis ---
+setp stepgen.3.position-scale [JOINT_3]SCALE
+setp stepgen.3.steplen 1
+setp stepgen.3.stepspace 0
+setp stepgen.3.dirhold 10000
+setp stepgen.3.dirsetup 10000
+setp stepgen.3.maxaccel [JOINT_3]STEPGEN_MAXACCEL
+net zpos-cmd joint.3.motor-pos-cmd => stepgen.3.position-cmd
+net zpos-fb stepgen.3.position-fb => joint.3.motor-pos-fb
+net zstep <= stepgen.3.step => hal_gpio.GPIO6-out
+net zdir  <= stepgen.3.dir  => hal_gpio.GPIO19-out
+net zenable joint.3.amp-enable-out => stepgen.3.enable
+net z-home <= hal_gpio.GPIO12-in => joint.3.home-sw-in
+
+# --- E-Stop & Enable ---
+net estop-out <= iocontrol.0.user-enable-out
+net estop-ext <= hal_gpio.GPIO13-in => iocontrol.0.emc-enable-in
+net xenable => hal_gpio.GPIO26-out
