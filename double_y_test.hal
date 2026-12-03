@@ -69,10 +69,11 @@ net bstep	=> hal_gpio.GPIO27-out
 ##############################################
 #				Limit Inputs
 ##############################################
-net min-home-x	<= hal_gpio.GPIO7-in
-net min-home-y	<= hal_gpio.GPIO12-in
-net min-home-z	<= hal_gpio.GPIO13-in
-net all-limit   <= hal_gpio.GPIO8-in
+net min-home-x	<= hal_gpio.GPIO25-in
+net min-home-y1	<= hal_gpio.GPIO8-in
+net min-home-y2	<= hal_gpio.GPIO7-in
+net min-home-z	<= hal_gpio.GPIO12-in
+net all-limit   <= hal_gpio.GPIO13-in
 
 net xenable <= hal_gpio.GPIO26-out
 net estop-out <= iocontrol.0.user-enable-out
